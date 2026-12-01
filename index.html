@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#D91A1A" />
+    <meta name="description" content="HAGO JP - Your Personal Shopping Partner. Jasa Titip Belanja Asli Jepang ke Indonesia." />
+    <link rel="manifest" href="/manifest.json" />
+    <title>HAGO JP — Your Personal Shopping Partner</title>
+  </head>
+  <body class="bg-white text-[#1E1E1E]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/service-worker.js').catch(() => {});
+        });
+      }
+    </script>
+  </body>
+</html>
