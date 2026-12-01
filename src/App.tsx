@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Search, ShoppingBag, MessageCircle, ChevronRight, Star, ShieldCheck, Plane, Sparkles, Clock, X, Menu } from 'lucide-react';
+import { Search, ShoppingBag, MessageCircle } from 'lucide-react';
 
 const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyT12PmJ1ONDDfA8TcfDtEWoPUs6GK1DQMl-7MB9jKYPACnzV5IiEd3hxEVVr2_diuWDg/exec';
 const WHATSAPP_NUMBER = '6281234567890';
@@ -102,7 +102,7 @@ export default function App() {
 
   const filtered = useMemo(() => {
     return PRODUCTS.filter(
-      (p) =>
+      (p: any) =>
         (cat === 'Semua' || p.category === cat) &&
         p.name.toLowerCase().includes(search.toLowerCase())
     );
@@ -130,17 +130,15 @@ export default function App() {
 
       <main className="max-w-7xl mx-auto px-4 py-10">
         {tab === 'home' && (
-          <div className="space-y-12">
-            <section className="rounded-3xl border border-stone-200 p-8 sm:p-12 space-y-6">
-              <span className="inline-block px-3 py-1 rounded-full bg-[#1E1E1E] text-white text-xs font-bold">YOUR PERSONAL SHOPPING PARTNER</span>
-              <h1 className="text-4xl sm:text-5xl font-black">Titip Belanja Asli <span className="text-[#D91A1A]">Jepang</span> Lebih Cepat & Praktis.</h1>
-              <p className="text-stone-600 max-w-2xl">Dibelanjakan langsung dari toko resmi di Tokyo & Osaka dan dikirim aman ke Indonesia.</p>
-              <div className="flex flex-wrap gap-3">
-                <button onClick={() => setTab('catalog')} className="px-6 py-3 rounded-full bg-[#1E1E1E] text-white font-bold text-sm">Jelajahi Katalog</button>
-                <button onClick={() => setTab('request')} className="px-6 py-3 rounded-full bg-[#D91A1A] text-white font-bold text-sm">Request Barang via WA</button>
-              </div>
-            </section>
-          </div>
+          <section className="rounded-3xl border border-stone-200 p-8 sm:p-12 space-y-6">
+            <span className="inline-block px-3 py-1 rounded-full bg-[#1E1E1E] text-white text-xs font-bold">YOUR PERSONAL SHOPPING PARTNER</span>
+            <h1 className="text-4xl sm:text-5xl font-black">Titip Belanja Asli Jepang Lebih Cepat & Praktis.</h1>
+            <p className="text-stone-600 max-w-2xl">HAGO JP hadir sebagai partner belanja pribadimu di Jepang. Mulai dari skincare viral Tokyo, snack eksklusif, fashion, hingga koleksi anime—semua dibelanjakan langsung & dikirim aman ke Indonesia.</p>
+            <div className="flex flex-wrap gap-3">
+              <button onClick={() => setTab('catalog')} className="px-6 py-3 rounded-full bg-[#1E1E1E] text-white font-bold text-sm">Jelajahi Katalog</button>
+              <button onClick={() => setTab('request')} className="px-6 py-3 rounded-full bg-[#D91A1A] text-white font-bold text-sm">Request Barang via WA</button>
+            </div>
+          </section>
         )}
 
         {tab === 'catalog' && (
@@ -156,7 +154,7 @@ export default function App() {
               />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {filtered.map((p) => (
+              {filtered.map((p: any) => (
                 <div key={p.id} className="rounded-3xl border border-stone-200 overflow-hidden flex flex-col">
                   <img src={p.image} alt={p.name} className="aspect-square object-cover" />
                   <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
@@ -165,9 +163,9 @@ export default function App() {
                       <h3 className="font-bold text-sm mt-1">{p.name}</h3>
                     </div>
                     <div>
-                      <div className="font-black text-base mb-2">Rp {p.price.toLocaleString('id-ID')}</div>
+                      <div className="font-black text-base mb-2">Rp {Number(p.price).toLocaleString('id-ID')}</div>
                       <button
-                        onClick={() => openWA(`Konnichiwa HAGO JP! Saya mau pesan: *${p.name}* (Rp ${p.price.toLocaleString('id-ID')})`)}
+                        onClick={() => openWA(`Konnichiwa HAGO JP! Saya mau pesan: *${p.name}* (Rp ${Number(p.price).toLocaleString('id-ID')})`)}
                         className="w-full py-2.5 rounded-xl bg-[#1E1E1E] hover:bg-[#D91A1A] text-white text-xs font-bold"
                       >
                         Pesan via WhatsApp
