@@ -1,3 +1,8 @@
-# HAGO JP — Your Personal Shopping Partner (Jastip Jepang – Indonesia)
+# HAGO JP — Personal Shopping Partner
 
-Website resmi jasa titip (JASTIP) Jepang – Indonesia berbasis **React + TypeScript + Tailwind CSS + PWA + Google Apps Script**.
+Aplikasi katalog & jasa titip Jepang dengan sinkronisasi Google Sheets & Google Apps Script (`code.gs`).
+
+## Cara Menjalankan & Deploy
+1. `npm install`
+2. `npm run build`
+3. Deploy ke Vercel / GitHub Pages dan hubungkan URL Web App (`/exec`) dari `code.gs` di Dashboard Admin.
