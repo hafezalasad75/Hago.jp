@@ -83,3 +83,7 @@ export const EMBEDDED_PRODUCTS = [
     "featured": true
   }
 ];
+export const EMBEDDED_ADMIN_ACCOUNT = {
+  "username": "admin",
+  "password": "japan2026"
+};
