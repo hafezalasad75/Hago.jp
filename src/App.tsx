@@ -82,8 +82,14 @@ export function App() {
   const isValidGasUrl = (url: string) => url.trim().startsWith('https://script.google.com/macros/s/');
   const postToGas = async (payload: Record<string, unknown>, targetUrl = gasUrl) => {
     if (!isValidGasUrl(targetUrl)) return null;
+    const baseUrl = targetUrl.trim(); const sep = baseUrl.includes('?') ? '&' : '?'; const action = String(payload.action || '');
     try {
-      const res = await fetch(targetUrl.trim(), { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+      if (action === 'addProduct' || action === 'updateProduct') { const res = await fetch(`${baseUrl}${sep}action=saveProduct&data=${encodeURIComponent(JSON.stringify(payload.data || {}))}&_t=${Date.now()}`, { method: 'GET', redirect: 'follow' }); return await res.json(); }
+      if (action === 'deleteProduct') { const res = await fetch(`${baseUrl}${sep}action=deleteProduct&id=${encodeURIComponent(String(payload.id || ''))}&_t=${Date.now()}`, { method: 'GET', redirect: 'follow' }); return await res.json(); }
+      if (action === 'saveSettings') { const res = await fetch(`${baseUrl}${sep}action=saveSettings&settings=${encodeURIComponent(JSON.stringify(payload.settings || {}))}&categories=${encodeURIComponent(JSON.stringify(payload.categories || []))}&_t=${Date.now()}`, { method: 'GET', redirect: 'follow' }); const data = await res.json(); if (Array.isArray(payload.products)) { for (const item of payload.products as Product[]) { await fetch(`${baseUrl}${sep}action=saveProduct&data=${encodeURIComponent(JSON.stringify(item))}&_t=${Date.now()}`, { method: 'GET', redirect: 'follow' }); } } return data; }
+      if (action === 'updateAdminAccount') { const res = await fetch(`${baseUrl}${sep}action=updateAdminAccount&account=${encodeURIComponent(JSON.stringify(payload.account || {}))}&_t=${Date.now()}`, { method: 'GET', redirect: 'follow' }); return await res.json(); }
+      if (action === 'addRequest') { const res = await fetch(`${baseUrl}${sep}action=addRequest&data=${encodeURIComponent(JSON.stringify(payload.data || {}))}&_t=${Date.now()}`, { method: 'GET', redirect: 'follow' }); return await res.json(); }
+      const res = await fetch(baseUrl, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
       return await res.json();
     } catch { return null; }
   };
