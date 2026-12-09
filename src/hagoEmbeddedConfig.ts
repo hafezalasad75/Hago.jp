@@ -1,4 +1,4 @@
-export const EMBEDDED_GAS_URL = "";
+export const EMBEDDED_GAS_URL = "https://script.google.com/macros/s/AKfycbyfTUaSbhsJttfHRSDXOE4pUUJPgTdcdG5xDO2oN_kgU4Vnecb-jVKiMPVBtx0WNmiUrw/exec";
 export const EMBEDDED_SETTINGS = {
   "topBanner": "JP OPEN TRIP TOKYO – OSAKA! Close PO: 12 Des • Estimasi Tiba Indo: 18 Des • Jaminan 100% Original Jepang",
   "heroTitle": "Belanja Langsung dari Jepang Tanpa Ribet.",

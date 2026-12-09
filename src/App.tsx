@@ -96,11 +96,14 @@ const STORAGE_KEYS = {
   settings: 'hago_jp_settings_v3',
   requests: 'hago_jp_requests_v3',
   gasUrl: 'hago_jp_gas_url_v3',
-  adminAcc: 'hago_jp_admin_acc_v3'
+  adminAcc: 'hago_jp_admin_acc_v3',
+  buildVer: 'hago_jp_build_ver'
 };
 
+const APP_BUILD_VERSION = '2026.12.09.02';
+
 function normalizeWhatsappNumber(raw: string): string {
-  const digits = String(raw || '').replace(/\D/g, '');
+  const digits = String(raw || '').replace(/D/g, '');
   if (!digits) return '6281234567890';
   if (digits.startsWith('0')) return '62' + digits.slice(1);
   if (digits.startsWith('8')) return '62' + digits;
@@ -269,7 +272,9 @@ export function App() {
     setGasStatus('syncing');
     try {
       const sep = targetUrl.includes('?') ? '&' : '?';
-      const res = await fetch(`${targetUrl.trim()}${sep}action=getAll&t=${Date.now()}`);
+      const res = await fetch(`${targetUrl.trim()}${sep}action=getAll&t=${Date.now()}`, {
+        cache: 'no-store'
+      });
       const data = await res.json();
       if (data && data.success) {
         if (Array.isArray(data.products) && data.products.length > 0) {
@@ -303,8 +308,39 @@ export function App() {
   };
 
   useEffect(() => {
+    try {
+      const prevVer = localStorage.getItem(STORAGE_KEYS.buildVer);
+      if (prevVer !== APP_BUILD_VERSION) {
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => r.unregister()));
+        }
+        if ('caches' in window) {
+          caches.keys().then((names) => names.forEach((n) => caches.delete(n)));
+        }
+        localStorage.setItem(STORAGE_KEYS.buildVer, APP_BUILD_VERSION);
+      }
+    } catch {}
+
     if (isValidGasUrl(gasUrl)) fetchRemoteData(gasUrl);
-  }, []);
+
+    const onVisible = () => {
+      if (document.visibilityState === 'visible' && isValidGasUrl(gasUrl)) {
+        fetchRemoteData(gasUrl);
+      }
+    };
+    window.addEventListener('focus', onVisible);
+    document.addEventListener('visibilitychange', onVisible);
+    const intervalId = window.setInterval(() => {
+      if (document.visibilityState === 'visible' && isValidGasUrl(gasUrl)) {
+        fetchRemoteData(gasUrl);
+      }
+    }, 25000);
+    return () => {
+      window.removeEventListener('focus', onVisible);
+      document.removeEventListener('visibilitychange', onVisible);
+      window.clearInterval(intervalId);
+    };
+  }, [gasUrl]);
 
   const uploadSingleImageToCloud = async (base64Data: string, prefix: string): Promise<string> => {
     if (!isValidGasUrl(gasUrl) || !base64Data.startsWith('data:image')) return base64Data;
