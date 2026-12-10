@@ -29,7 +29,8 @@ import {
   ArrowRight,
   ChevronLeft,
   ChevronRight,
-  Link2
+  Link2,
+  Maximize2
 } from 'lucide-react';
 import {
   EMBEDDED_GAS_URL,
@@ -74,6 +75,9 @@ interface SiteSettings {
   heroImage: string;
   heroCaptionLeft: string;
   heroCaptionRight: string;
+  catalogTitle: string;
+  catalogSubtitle: string;
+  priceLabel: string;
   flightSchedule: string;
   exchangeRate: string;
   productGuarantee: string;
@@ -102,7 +106,7 @@ const STORAGE_KEYS = {
   buildVer: 'hago_jp_build_ver'
 };
 
-const APP_BUILD_VERSION = '2026.12.09.03';
+const APP_BUILD_VERSION = '2026.12.10.01';
 
 function normalizeWhatsappNumber(raw: string): string {
   const digits = String(raw || '').replace(/\D/g, '');
@@ -200,6 +204,7 @@ export function App() {
   const [selectedCategory, setSelectedCategory] = useState('Semua');
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [activeGalleryIdx, setActiveGalleryIdx] = useState(0);
+  const [fullscreenImage, setFullscreenImage] = useState<string | null>(null);
 
   const [cart, setCart] = useState<CartItem[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -765,7 +770,7 @@ export function App() {
         {activePage === 'katalog' && (
           <section className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
-              <div><h1 className="text-3xl font-black text-zinc-900">Katalog Jastip Jepang</h1><p className="text-sm text-zinc-600 mt-1">Pilih produk pilihan langsung dari Tokyo & Osaka. Harga sudah estimasi IDR.</p></div>
+              <div><h1 className="text-3xl font-black text-zinc-900">{settings.catalogTitle}</h1><p className="text-sm text-zinc-600 mt-1">{settings.catalogSubtitle}</p></div>
               <div className="relative w-full md:w-80"><Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" /><input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Cari matcha, skincare, sepatu..." className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-zinc-200 bg-white text-sm focus:outline-none focus:border-red-500" /></div>
             </div>
             <div className="flex items-center gap-2 overflow-x-auto pb-4 mb-6">
@@ -889,10 +894,22 @@ export function App() {
       </footer>
 
       {selectedProduct && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl">
-            <div className="relative aspect-[16/10] bg-zinc-100">
-              <img src={(selectedProduct.images && selectedProduct.images[activeGalleryIdx]) || selectedProduct.image} alt={selectedProduct.name} className="w-full h-full object-cover" />
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl my-auto">
+            <div className="relative bg-zinc-100 flex items-center justify-center min-h-[260px] max-h-[62vh]">
+              <img
+                src={(selectedProduct.images && selectedProduct.images[activeGalleryIdx]) || selectedProduct.image}
+                alt={selectedProduct.name}
+                onClick={() => setFullscreenImage((selectedProduct.images && selectedProduct.images[activeGalleryIdx]) || selectedProduct.image)}
+                className="w-full max-h-[62vh] object-contain cursor-zoom-in"
+              />
+              <button
+                type="button"
+                onClick={() => setFullscreenImage((selectedProduct.images && selectedProduct.images[activeGalleryIdx]) || selectedProduct.image)}
+                className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/70 hover:bg-black text-white text-xs font-semibold shadow"
+              >
+                <Maximize2 className="w-3.5 h-3.5" /> Perbesar Foto
+              </button>
               <button onClick={() => setSelectedProduct(null)} className="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/90 text-zinc-900 flex items-center justify-center shadow"><X className="w-5 h-5" /></button>
               {selectedProduct.images && selectedProduct.images.length > 1 && (
                 <>
@@ -904,7 +921,7 @@ export function App() {
             {selectedProduct.images && selectedProduct.images.length > 1 && (
               <div className="flex gap-2 px-6 pt-3 overflow-x-auto">
                 {selectedProduct.images.map((img, i) => (
-                  <button key={i} onClick={() => setActiveGalleryIdx(i)} className={`w-14 h-14 rounded-xl overflow-hidden border-2 shrink-0 ${activeGalleryIdx === i ? 'border-red-600' : 'border-transparent'}`}><img src={img} alt="" className="w-full h-full object-cover" /></button>
+                  <button key={i} onClick={() => setActiveGalleryIdx(i)} className={`w-14 h-14 rounded-xl overflow-hidden border-2 shrink-0 bg-zinc-50 ${activeGalleryIdx === i ? 'border-red-600' : 'border-transparent'}`}><img src={img} alt="" className="w-full h-full object-contain" /></button>
                 ))}
               </div>
             )}
@@ -916,11 +933,18 @@ export function App() {
               <h2 className="text-xl font-black text-zinc-900">{selectedProduct.name}</h2>
               <p className="text-sm text-zinc-600 leading-relaxed">{selectedProduct.description}</p>
               <div className="pt-3 border-t border-zinc-100 flex items-center justify-between gap-4">
-                <div><div className="text-xs text-zinc-500">Harga Estimasi Jastip</div><div className="text-2xl font-black text-zinc-900">{formatRupiah(selectedProduct.price)}</div></div>
+                <div><div className="text-xs text-zinc-500">{settings.priceLabel || 'Harga Estimasi Jastip'}</div><div className="text-2xl font-black text-zinc-900">{formatRupiah(selectedProduct.price)}</div></div>
                 <button onClick={() => { addToCart(selectedProduct); setSelectedProduct(null); }} className="px-6 py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-bold">+ Masukkan Keranjang</button>
               </div>
             </div>
           </div>
+        </div>
+      )}
+
+      {fullscreenImage && (
+        <div onClick={() => setFullscreenImage(null)} className="fixed inset-0 z-[60] bg-black/92 flex items-center justify-center p-4 cursor-zoom-out">
+          <button type="button" onClick={() => setFullscreenImage(null)} className="fixed top-5 right-5 w-10 h-10 rounded-full bg-white text-zinc-900 flex items-center justify-center shadow-lg"><X className="w-5 h-5" /></button>
+          <img src={fullscreenImage} alt="Foto Penuh" onClick={(e) => e.stopPropagation()} className="max-w-full max-h-[92vh] object-contain rounded-xl shadow-2xl cursor-default" />
         </div>
       )}
 
@@ -1096,6 +1120,11 @@ export function App() {
                       <div><label className="block text-xs font-bold text-zinc-700 mb-1">Banner Pengumuman Paling Atas (Bar Merah)</label><input type="text" value={settings.topBanner} onChange={(e) => setSettings({ ...settings, topBanner: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200 text-sm" /></div>
                       <div><label className="block text-xs font-bold text-zinc-700 mb-1">Judul Utama Hero</label><input type="text" value={settings.heroTitle} onChange={(e) => setSettings({ ...settings, heroTitle: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200 text-sm" /></div>
                       <div><label className="block text-xs font-bold text-zinc-700 mb-1">Paragraf Subjudul Hero</label><textarea rows={3} value={settings.heroSubtitle} onChange={(e) => setSettings({ ...settings, heroSubtitle: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200 text-sm" /></div>
+                      <div className="grid sm:grid-cols-2 gap-3">
+                        <div><label className="block text-xs font-bold text-zinc-700 mb-1">Judul Halaman Katalog</label><input type="text" value={settings.catalogTitle} onChange={(e) => setSettings({ ...settings, catalogTitle: e.target.value })} className="w-full px-3.5 py-2 rounded-xl border border-zinc-200 text-xs" /></div>
+                        <div><label className="block text-xs font-bold text-zinc-700 mb-1">Label Harga Detail Produk</label><input type="text" value={settings.priceLabel} onChange={(e) => setSettings({ ...settings, priceLabel: e.target.value })} className="w-full px-3.5 py-2 rounded-xl border border-zinc-200 text-xs" /></div>
+                      </div>
+                      <div><label className="block text-xs font-bold text-zinc-700 mb-1">Subjudul Halaman Katalog</label><input type="text" value={settings.catalogSubtitle} onChange={(e) => setSettings({ ...settings, catalogSubtitle: e.target.value })} className="w-full px-3.5 py-2 rounded-xl border border-zinc-200 text-xs" /></div>
                       <div><label className="block text-xs font-bold text-zinc-700 mb-1">Nomor WhatsApp Admin (Otomatis format 628...)</label><input type="text" value={settings.adminWhatsapp} onChange={(e) => setSettings({ ...settings, adminWhatsapp: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200 text-sm" /></div>
                     </div>
 
